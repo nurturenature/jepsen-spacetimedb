@@ -56,19 +56,6 @@
        (map keyword)
        (mapcat #(get special-nemeses % [%]))))
 
-(defn parse-nodes-spec
-  "Takes a comma-separated nodes string and returns a set of node names."
-  [spec]
-  (->> (str/split spec #",")
-       (map str/trim)
-       (into #{})))
-
-(defn parse-keywords-spec
-  "Takes a comma-separated string and returns a vector of keywords."
-  [spec]
-  (->> (str/split spec #",")
-       (mapv keyword)))
-
 (defn test-name
   "Given opts, returns a meaningful test name."
   [{:keys [consistency-models concurrency nemesis nodes rate spacetimedb-node time-limit workload] :as _opts}]
@@ -165,7 +152,7 @@
   "Command line options"
   [[nil "--anomalies ANOMALIES" "A list of additional anomalies to check for."
     :default  []
-    :parse-fn parse-keywords-spec
+    :parse-fn cli/parse-comma-kws
     :validate [(partial every? all-anomalies) (str "Must be a collection of anomalies: " all-anomalies ".")]]
 
    [nil "--automatic-reconnect? BOOLEAN" "Should the SpacetimeDB client be configured to automatically reconnect?"
@@ -190,7 +177,7 @@
 
    [nil "--consistency-models MODELS" "A list of consistency models we expect the transaction history to obey."
     :default  [:strict-serializable]
-    :parse-fn parse-keywords-spec
+    :parse-fn cli/parse-comma-kws
     :validate [(partial every? all-models) (str "Must be a collection of consistency models: " all-models ".")]]
 
    [nil "--directory DIRECTORY" "Directory to store Elle's analysis."
