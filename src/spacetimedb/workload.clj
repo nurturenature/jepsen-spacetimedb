@@ -1,5 +1,7 @@
 (ns spacetimedb.workload
   (:require [jepsen
+             [generator :as gen]
+             [role :as role]
              [tests :as tests]]
             [jepsen.tests.cycle.append :as list-append]
             [spacetimedb
@@ -12,6 +14,20 @@
 (def default-workload
   "Default workload for test."
   :list-append)
+
+(defn- list-append-restricted
+  "Given opts, returns a list-append test with generators that
+   - add `:node` to each op
+   - restrict ops to the nodes with a [[spacetimedb.role/client-role]]"
+  [opts]
+  (letfn [(wrap-generator [gen]
+            (->> gen
+                 gen/with-node
+                 (role/restrict-generator stdb-role/client-role)))]
+    (-> opts
+        list-append/test
+        (update :generator       wrap-generator)
+        (update :final-generator wrap-generator))))
 
 (defn list-append
   "A SpacetimeDB workload where all appends/reads to a keyed append only list
@@ -31,7 +47,7 @@
         roles-db (stdb-role/roles-based-db stdb cndb)
         timeout-client (stdb-client/timeout-stdb-client client-timeout)]
     (merge
-     (list-append/test opts)
+     (list-append-restricted opts)
      {:roles  roles
       :db     roles-db
       :client timeout-client

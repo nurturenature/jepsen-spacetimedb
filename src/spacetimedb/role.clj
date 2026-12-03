@@ -5,9 +5,13 @@
   (:require [jepsen.role :as role]))
 
 (def spacetimedb-role
+  "The SpacetimeDB node's role.
+   There is one and only one SpacetimeDB node in a test."
   :spacetimedb)
 
 (def client-role
+  "Client nodes' role.
+   There can be one or more client nodes in a test."
   :client)
 
 (defn roles-map

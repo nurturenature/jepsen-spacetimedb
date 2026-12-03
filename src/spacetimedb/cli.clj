@@ -73,7 +73,7 @@
 
 (defn spacetimedb-test
   "Given options from the CLI, constructs a test map."
-  [{:keys [check-final-txns? ignore-logs? lazyfs? nemesis-interval universal-timeout] :as opts}]
+  [{:keys [check-final-txns? concurrency ignore-logs? lazyfs? nemesis-interval universal-timeout] :as opts}]
   (let [workload-name (:workload opts)
         workload ((workload/workloads workload-name) opts)
         db       (:db workload)
@@ -99,7 +99,8 @@
         quiesce-timeout (-> universal-timeout (* 4) (quot 1000))
         generator (gen/phases
                    (gen/log "Workload with nemesis")
-                   (->> (:generator workload)
+                   (->> workload
+                        :generator
                         (gen/stagger    (/ (:rate opts)))
                         (gen/nemesis    (:generator nemesis))
                         (gen/time-limit (:time-limit opts)))
@@ -111,9 +112,20 @@
                    (gen/sleep quiesce-timeout)
 
                    (gen/log "Final workload")
-                   (->> (:final-generator workload)
-                        (gen/each-process)
-                        (gen/clients)))
+                   ; TODO: cycle concurrency number of times
+                   ;       so random behavior will likely read most/all keys 
+                   ;       from most/all "active" clients
+                   (gen/cycle
+                    concurrency
+                    (->> workload
+                         :final-generator
+                         gen/clients
+                         ; TODO: attempts to read all keys from all threads, processes, or nodes
+                         ;       causes test to hang indefinitely
+                         ;       (gen/each-thread)
+                         ;       (gen/each-process)
+                         ;       (gen/each-node)
+                         )))
         generator (if-let [wrap-generator (:wrap-generator workload)]
                     (wrap-generator generator)
                     generator)]

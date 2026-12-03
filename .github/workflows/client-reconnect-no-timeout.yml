@@ -44,7 +44,7 @@ on:
           --nemesis-interval 10
           --watch-client-node? false
           --check-final-txns? true
-          --nodes spacetimedb,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10
+          --nodes n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,spacetimedb
       args:
         description: "A JSON Map of args (workaround GitHub max inputs)"
         type: string
