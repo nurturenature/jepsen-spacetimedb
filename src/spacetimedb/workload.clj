@@ -45,7 +45,7 @@
                cndb)
         roles    (stdb-role/roles-map opts)
         roles-db (stdb-role/roles-based-db stdb cndb)
-        timeout-client (stdb-client/timeout-stdb-client client-timeout)]
+        timeout-client (stdb-client/stdb-client client-timeout)]
     (merge
      (list-append-restricted opts)
      {:roles  roles
