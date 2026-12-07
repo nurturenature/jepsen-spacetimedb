@@ -26,7 +26,7 @@ docker build \
 docker build \
        -t jepsen-spacetimedb \
        --build-arg JEPSEN_REGISTRY="${JEPSEN_REGISTRY}" \
-       --build-arg STDB_VERSION="2.12.0" \
+       --build-arg STDB_VERSION="2.17.0" \
        -f jepsen-spacetimedb.Dockerfile \
        --no-cache-filter body \
        ..

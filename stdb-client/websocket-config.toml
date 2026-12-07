@@ -1,7 +1,7 @@
-# ${reository}/stdb-client/websocket-config.toml
+# ${repository}/stdb-client/websocket-config.toml
 
 # a config.toml with custom websocket configs
-# compatible with SpacetimeDB 2.12.0
+# TODO: confirm compatible with SpacetimeDB 2.17.0
 
 # default standalone install values
 [logs]
