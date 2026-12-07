@@ -7,7 +7,6 @@
              [lazyfs :as lazyfs]
              [util :as u]]
             [jepsen.control.util :as cu]
-            [jepsen.db.watchdog :as watchdog]
             [jepsen.os.debian :as debian]
             [slingshot.slingshot :refer [throw+]]
             [spacetimedb.util :refer [killall]]))
@@ -321,11 +320,3 @@
                        lazyfs/db)
         stdb-db   (stdb)]
     (LazyFSSTDB. lazyfs-db stdb-db)))
-
-(defn watched-stdb
-  "Wraps given stdb with a [[jepsen.db.watchdog]] that monitors and restarts every interval."
-  [stdb interval]
-  (let [opts {:running? (fn running? [test _node]
-                          (spacetimedb-alive? test))
-              :interval interval}]
-    (watchdog/db opts stdb)))
