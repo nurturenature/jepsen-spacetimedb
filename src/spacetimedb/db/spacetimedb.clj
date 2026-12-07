@@ -126,23 +126,25 @@
 
   (if (not (cu/exists? spacetimedb-binary))
     (do
-      (info "downloading and installing SpacetimeDB" spacetimedb-version)
+      (info "downloading and installing SpacetimeDB")
       (c/cd jepsen-dir
-             ; download and install binary
+            ; download and install binary
             (c/exec :curl :-sSf :--output :install-spacetimedb.sh "https://install.spacetimedb.com")
             (c/exec :chmod :a+x :install-spacetimedb.sh)
-            (c/exec "./install-spacetimedb.sh" :--yes)
-
-             ; configuring should also create config ~/.config/spacetime/cli.toml
-            (c/exec spacetimedb-binary :server :set-default :local)))
+            (c/exec "./install-spacetimedb.sh" :--yes)))
     (do
-      (info "SpacetimeDB already installed, clearing database and using version" spacetimedb-version)
+      (info "SpacetimeDB already installed, clearing database")
       (c/exec spacetimedb-binary :server :clear :--data-dir (if lazyfs?
                                                               lazyfs-data-dir
-                                                              spacetimedb-data-dir) :--yes)
-      (c/exec spacetimedb-binary :version :use spacetimedb-version)))
+                                                              spacetimedb-data-dir) :--yes)))
+
+  ; configuring should also create config ~/.config/spacetime/cli.toml
+  (info "configuring SpacetimeDB" spacetimedb-version)
+  (c/exec spacetimedb-binary :version :use spacetimedb-version)
+  (c/exec spacetimedb-binary :server :set-default :local)
 
   (when websocket-config-toml?
+    (info "updating SpacetimeDB config.toml to more easily trigger client websocket disconnects")
     (install-config-toml websocket-config-toml)))
 
 (defn configure-test-db
